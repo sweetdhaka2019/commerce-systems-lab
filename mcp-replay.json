@@ -95,6 +95,7 @@
       "result": {
         "account": "A",
         "downtime_min": "30.0",
+        "applied_rate_pct": "2.00",
         "estimated_credit": "240.00",
         "issued_credit": "90",
         "credit_gap": "150.00",
@@ -110,6 +111,7 @@
       "result": {
         "account": "B",
         "downtime_min": "20.0",
+        "applied_rate_pct": "0",
         "estimated_credit": "0.00",
         "issued_credit": "0",
         "credit_gap": "0.00",
@@ -125,6 +127,7 @@
       "result": {
         "account": "C",
         "downtime_min": "0.0",
+        "applied_rate_pct": "0",
         "estimated_credit": "0.00",
         "issued_credit": "0",
         "credit_gap": "0.00",

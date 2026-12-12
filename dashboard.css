@@ -845,3 +845,58 @@ tbody tr:hover {
     flex-wrap: wrap
   }
 }
+
+.tierInputs {
+  display: flex;
+  gap: 18px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 14px
+}
+
+.tierInputs label {
+  font-size: 12px;
+  color: var(--muted)
+}
+
+.tierInputs label select,
+.tierInputs input {
+  display: block;
+  margin-top: 4px;
+  width: 160px
+}
+
+.tierInputs input,
+.tierInputs button {
+  border: 1px solid #414a60;
+  background: #1c2332;
+  color: var(--text);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: inherit
+}
+
+.tierInputs button {
+  cursor: pointer;
+  font-size: 12px
+}
+
+.tierResult {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap
+}
+
+.tierResult strong {
+  color: var(--c);
+  font-size: 26px
+}
+
+.tierResult span {
+  color: #d0d9e7
+}
+
+.tierInputs input:focus-visible {
+  outline: 2px solid var(--a)
+}

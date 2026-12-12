@@ -31,6 +31,7 @@ def account_credit(account: Literal["A", "B", "C"]) -> dict:
         for k in (
             "account",
             "downtime_min",
+            "applied_rate_pct",
             "estimated_credit",
             "issued_credit",
             "credit_gap",

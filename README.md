@@ -71,6 +71,8 @@ Each service-level agreement (SLA) selects its covered services, availability ta
 | Direct and allocated cloud cost | 2,880 | 1,690 | 960 | 5,530 |
 | Contribution after cloud cost | 9,030 | 4,810 | 3,540 | 17,380 |
 
+In the [interactive credit-tier explorer](https://sweetdhaka2019.github.io/commerce-systems-lab/#sla), 30 minutes for A produces a 2% credit on $12,000. Exactly 432 minutes gives 99.00% availability and stays in the 2% band. At 433 minutes, availability falls below 99.00%, triggering an 8% credit of $960.
+
 Account A has a $150 difference between estimated and issued credits. The ledger deducts only issued credits when calculating net billed. Contribution covers the cost categories present in the fixture. Financial operations (FinOps) here means allocating platform spend to the services that consumed it. The figures illustrate billing economics; recognized revenue and accounting entries require a separate policy.
 
 ## Demand forecasting

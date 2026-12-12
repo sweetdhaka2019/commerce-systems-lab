@@ -68,14 +68,26 @@ def ledger(config, incidents):
         )
         if issued > fee:
             raise ValueError("Issued credit exceeds the monthly fee")
-        rate = Decimal(0)
+        tiers = []
         for threshold, fraction in sorted(a["credit_bands"]):
-            if not 0 <= Decimal(fraction) <= 1 or not 0 < threshold <= 100:
+            fraction = Decimal(fraction)
+            threshold = Decimal(str(threshold))
+            if not 0 <= fraction <= 1 or not 0 < threshold <= 100:
                 raise ValueError("Invalid credit band")
-            if (period - down_seconds) * 100 < period * Decimal(str(threshold)):
-                rate = Decimal(fraction)
-                break
-        estimate = (fee * rate).quantize(CENT, rounding=ROUND_HALF_UP)
+            tiers.append(
+                {
+                    "below_pct": threshold,
+                    "rate_pct": fraction * 100,
+                    "after_minutes": period * (100 - threshold) / 6000,
+                    "credit_usd": (fee * fraction).quantize(
+                        CENT, rounding=ROUND_HALF_UP
+                    ),
+                }
+            )
+        applied = next(
+            (t for t in tiers if down_seconds > t["after_minutes"] * 60), None
+        )
+        estimate = applied["credit_usd"] if applied else Decimal("0.00")
         net = fee - issued
         report.append(
             {
@@ -85,6 +97,8 @@ def ledger(config, incidents):
                 "downtime_min": float(down_seconds / 60),
                 "fee": fee,
                 "estimated_credit": estimate,
+                "applied_rate_pct": applied["rate_pct"] if applied else Decimal(0),
+                "credit_tiers": tiers,
                 "issued_credit": issued,
                 "credit_gap": estimate - issued,
                 "net_billed": net,
