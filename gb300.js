@@ -75,7 +75,7 @@
       link.onclick=()=>el('node-impact').dispatchEvent(new CustomEvent('select-demo-node',{detail:selected}));
       el('tray').append(link);
     }
-    el('inspectTray').onclick=()=>{routeStop();inspect(sw?'nvswitch':'compute',true);el('architecture').scrollIntoView();};
+    el('inspectTray').onclick=()=>{selectMapPart(sw?'nvswitch':'compute',true);el('architecture').scrollIntoView();};
   }
   function drawRack() {
     const rack=el('rack');
@@ -139,7 +139,7 @@
   function mapButton(key){
     const button=document.createElement('button');
     button.type='button';button.dataset.part=key;button.textContent=architecture[key][0];
-    button.onclick=()=>{routeStop();inspect(key,true);if(window.matchMedia('(max-width:880px)').matches)el('component').scrollIntoView({block:'start'});};
+    button.onclick=()=>{selectMapPart(key,true);if(window.matchMedia('(max-width:880px)').matches)el('component').scrollIntoView({block:'start'});};
     return button;
   }
   function buildMap(){
@@ -150,7 +150,7 @@
       group.style.setProperty('--branch',color);
       const heading=document.createElement('summary');heading.innerHTML='<strong>'+title+'</strong><small>'+sub+'</small>';
       const nodes=document.createElement('div');nodes.className='mapNodes';nodes.append(...keys.map(mapButton));
-      heading.addEventListener('click',()=>{if(!group.open){routeStop();inspect(keys[0]);}});
+      heading.addEventListener('click',()=>{if(!group.open){selectMapPart(keys[0]);}});
       group.append(heading,nodes);branches.append(group);
     });
     el('tree').append(root,branches);
@@ -173,25 +173,48 @@
   }
   function routeStop(){clearInterval(routeTimer);routeTimer=null;el('trace').textContent='▶ Trace path';}
   function drawRoute(follow=false){
-    el('route').innerHTML=pathNames[route].map((n,i)=>'<span class="'+(i===hop?'lit':'')+'">'+(i+1)+' · '+n+'</span>').join('');
-    const captions={up:'Within one rack · cross-tray NVLink example',out:'Spectrum-X Ethernet · one example path between racks',ib:'InfiniBand · one cross-rack path through a Quantum leaf and spine',grace:computeStory[hop]};
-    el('routeCaption').textContent=captions[route];
-    if(follow){
-      const ibPins=[undefined,0,1,2,4,3,undefined];
-      inspect(paths[route][hop],true,route==='ib'?ibPins[hop]:undefined);
+    const strip=el('route');
+    if(strip.dataset.route!==route){
+      strip.dataset.route=route;
+      strip.replaceChildren(...pathNames[route].map((name,index)=>{
+        const button=document.createElement('button');
+        button.type='button';button.textContent=(index+1)+' · '+name;
+        button.onclick=()=>{routeStop();hop=index;drawRoute(true);};
+        return button;
+      }));
     }
+    Array.from(strip.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===hop)));
+    const captions={up:'Within one rack · cross-tray NVLink example',out:'Spectrum-X Ethernet · one example path between racks',ib:'InfiniBand · one cross-rack path through a Quantum leaf and spine',grace:computeStory[hop]};
+    el('routeCaption').textContent=hop<0?'Choose a numbered step to inspect it, or play the walkthrough.':captions[route];
+    if(follow && hop>=0){
+      const pinForHop={ib:[undefined,0,1,2,4,3,undefined],out:[undefined,1,0,1,2,1,undefined],up:[undefined,1,2,1,undefined]};
+      inspect(paths[route][hop],true,pinForHop[route]?.[hop]);
+    }
+  }
+  function selectMapPart(key,reveal=false){
+    routeStop();
+    hop=paths[route][hop]===key?hop:paths[route].indexOf(key);
+    if(hop>=0){drawRoute(true);return;}
+    inspect(key,reveal);drawRoute();
   }
   buildMap();
   const query=new URLSearchParams(location.search);
   if(Object.hasOwn(paths,query.get('trace')))route=query.get('trace');
   el('path').value=route;
   if(Object.hasOwn(architecture,query.get('part')))part=query.get('part');
-  inspect(part,true);drawRoute();
+  const requestedStep=Number(query.get('step'));
+  if(Number.isInteger(requestedStep)&&requestedStep>=1&&requestedStep<=paths[route].length){
+    hop=requestedStep-1;drawRoute(true);
+  }else if(query.has('trace')&&!query.has('part')){
+    hop=0;drawRoute(true);
+  }else{
+    selectMapPart(part,true);
+  }
   el('returnTree').onclick=()=>el('tree').querySelector('[aria-pressed="true"]').focus();
   el('path').onchange=e=>{routeStop();route=e.target.value;hop=0;drawRoute(true);};
   el('trace').onclick=()=>{
     if(routeTimer){routeStop();return;}
-    if(hop===paths[route].length-1)hop=0;drawRoute(true);el('trace').textContent='Ⅱ Pause trace';
+    if(hop<0||hop===paths[route].length-1)hop=0;drawRoute(true);el('trace').textContent='Ⅱ Pause trace';
     routeTimer=setInterval(()=>{hop++;drawRoute(true);if(hop===paths[route].length-1)routeStop();},motion.matches?1800:1150);
   };
   el('hop').onclick=()=>{routeStop();hop=(hop+1)%paths[route].length;drawRoute(true);};
