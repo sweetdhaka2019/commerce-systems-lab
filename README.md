@@ -16,6 +16,8 @@ Engineering projects for a fictional online bookstore. Each starts with an opera
 | [OpenRouter search and cloud capacity](#openrouter-search-and-cloud-capacity) | Which queries need a model, and how much serving capacity survives a zone outage? | Local retrieval passed 12 curated cases. A separate simulation compared 24 two-zone layouts. |
 | [Fulfillment investigation agent](#fulfillment-investigation-agent) | Can a bounded agent explain a delay, cite its sources and stop for human review? | Six fictional cases cover shortages, missed pickups, missing evidence, conflicting events and completed orders. |
 
+[Explore NVFP4 on the GB300](https://sweetdhaka2019.github.io/commerce-systems-lab/gb300.html?part=nvfp4#architecture) to inspect a 16-value block, its shared scale and the Tensor Core that uses the scaled inputs.
+
 ## Run locally
 
 Tested with Python 3.13. From the repository directory, create and activate a virtual environment, then run:

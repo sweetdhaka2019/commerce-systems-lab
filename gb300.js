@@ -39,7 +39,7 @@
     'The serving stack selects and streams an output token. Decoding repeats until the response ends.'
   ];
   const branchGroups=[
-    ['Compute and memory','Superchips, processors and execution units','#84e7c9',['compute','super','grace','hostmem','c2c','b300','hbm','smgpu','cuda','tensor']],
+    ['Compute and memory','Superchips, processors and execution units','#84e7c9',['compute','super','grace','hostmem','c2c','b300','hbm','smgpu','cuda','tensor','nvfp4']],
     ['NVLink inside the rack','GPU links, switching and copper paths','#c4a6ff',['fabric','nvlink','nvswitch','backplane']],
     ['Networking between racks','InfiniBand, host adapters and Ethernet','#8ac6ff',['network','ib','hca','quantum','subnet','rdma','optic','nic','leaf','spine','peer','plane']],
     ['Rack infrastructure','Power, cooling, storage and management','#f1bf8b',['facility','storage','dpu','manage']],

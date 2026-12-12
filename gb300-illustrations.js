@@ -59,6 +59,17 @@ const GBIllustrations = (() => {
     serving:[pipeline,servingPins], prefill:[pipeline,servingPins,1], decode:[pipeline,servingPins,2],
     monitor:[telemetry,[pin(191,104,'DCGM','Data Center GPU Manager gathers device and fabric health signals.'),pin(58,104,'Device','GPU telemetry identifies the physical device to investigate.'),pin(355,103,'Metrics','Join time-stamped readings to scheduler and workload evidence.')]]
   };
+  function nvfp4Block(){
+    return label(97,32,'16 four-bit values',13)
+      +repeat(16,i=>rect(43+(i%4)*29,48+Math.floor(i/4)*18,24,13,'#254754',teal,2))
+      +chip(45,150,106,28,'Block scale',violet)
+      +wire('98,149 98,121',violet,2)
+      +chip(181,150,103,28,'Tensor scale',gold)
+      +wire('232,149 232,91 295,91',gold,2)
+      +wire('157,84 294,84',teal,3)
+      +chip(298,62,99,47,'Tensor Core',blue)
+      +label(209,199,'One block of a larger model tensor',11);
+  }
   function gpuCore(){
     return rect(54,30,315,143,'url(#pcb)','#669891',9)+label(211,53,'One streaming multiprocessor',13)
       +chip(74,74,78,47,'Scheduler',blue)+chip(168,74,75,47,'CUDA',teal)+chip(261,74,88,47,'Tensor',violet)
@@ -81,6 +92,11 @@ const GBIllustrations = (() => {
   function dma(){return chip(27,80,99,49,'GPU HBM',teal)+wire('126,104 168,104',blue,4)+appliance(168,87,89,'HCA',blue)+wire('257,104 305,104',violet,4)+appliance(305,87,92,'Fabric',violet)+label(211,153,'Registered GPU-memory transfer',11);}
   function host(){return chip(49,77,96,58,'Grace',violet)+wire('146,107 194,107',gold,4)+rect(197,57,153,94,'url(#pcb)',blue)+repeat(4,i=>chip(210+(i%2)*64,69+Math.floor(i/2)*36,52,21,'RAM',blue))+label(272,173,'Host LPDDR5X',11);}
   Object.assign(scenes,{
+    nvfp4:[nvfp4Block,[
+      pin(93,65,'4-bit values','Each square represents a model value encoded in four bits.'),
+      pin(96,167,'Shared block scale','One 8-bit multiplier serves 16 adjacent values. A separate 32-bit multiplier scales the whole tensor.'),
+      pin(349,87,'Tensor Core','Supported instructions use the scaled operands in matrix calculations.')
+    ]],
     smgpu:[gpuCore,corePins],cuda:[gpuCore,corePins,1],tensor:[gpuCore,corePins,2],hbm:[silicon,scenes.b300[1],2],
     hostmem:[host,[pin(95,107,'Grace CPU','72 Arm cores execute host-side instructions.'),pin(273,93,'LPDDR5X','Host memory holds software state and input data.')]],
     ib:[ibPath,ibPins],hca:[ibPath,ibPins],quantum:[ibPath,ibPins,1],
