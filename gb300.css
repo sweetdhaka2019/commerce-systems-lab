@@ -15,7 +15,18 @@
 .mapBranch summary small{display:block;color:#a6bbce;font-size:12px;margin-left:16px}
 .tree .mapNodes{display:flex;flex-wrap:wrap;gap:4px;padding:1px 8px 9px}
 .tree .mapNodes button{background:#152434;border:1px solid #334a5d;font-size:12px;padding:4px 7px;color:#e1ebf4;line-height:1.35}
-.tree button[aria-pressed=true]{background:#204244;color:#c4fff4;border-color:#71d5c9}
+
+.tree button[data-part][aria-pressed=true]{background:var(--branch,#97e9d9);border-color:var(--branch,#97e9d9);color:#0d2030;font-weight:750}
+.tree button[data-part][aria-pressed=true]::after{content:'';display:inline-block;width:.5em;height:.27em;margin-left:.5em;vertical-align:.22em;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.tree .mapRoot button[aria-pressed=true]::before{color:inherit}
+.tree details.mapBranch:has(button[aria-pressed=true]){background:color-mix(in srgb,var(--branch) 12%,#101a28)}
+.treeInspect{border-color:var(--selected-color,#97e9d9);background:color-mix(in srgb,var(--selected-color,#97e9d9) 10%,#101a28)}
+#component>h3{border-radius:5px;padding:7px 10px;background:var(--selected-color,#97e9d9);color:#0d2030}
+.plate .diagramSelected>rect:first-of-type,.plate .diagramSelected.chip>rect:nth-of-type(2){fill:var(--selected-color,#97e9d9);stroke:#d9edff}
+.plate .diagramSelected>text{fill:#0d2030}
+.plate .diagramSelected.appliance>rect:not(:first-of-type){fill:#183e51}
+.tree .mapNodes button:focus-visible,.tree .mapRoot button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
 .treeInspect{margin:0;scroll-margin-top:8px}
 #partFigure{margin:8px 0 14px}
 .plate{position:relative;isolation:isolate;overflow:hidden;border:1px solid #365064;border-radius:9px;background:radial-gradient(ellipse at 55% 65%,#1b3344,#101925 68%)}

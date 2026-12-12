@@ -161,6 +161,8 @@
     for(const b of el('tree').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.part===key);
     const button=el('tree').querySelector('[data-part="'+key+'"]');
     if(reveal){for(let p=button.parentElement;p&&p!==el('tree');p=p.parentElement){if(p.tagName==='DETAILS')p.open=true;}}
+    const color=getComputedStyle(button).getPropertyValue('--branch').trim() || '#97e9d9';
+    el('component').parentElement.style.setProperty('--selected-color',color);
     const [label,url]=hardwareSources[source];
     el('component').innerHTML='<p class="label">Selected component</p><h3>'+name+'</h3><figure id="partFigure" aria-label="Annotated component schematic"></figure><p>'+desc+'</p><p><b>Workload role.</b> '+role+'</p><p><b>Incident evidence.</b> '+evidence+'</p><a href="'+url+'">'+label+' ↗</a>';
     if (['rack','compute','super','b300'].includes(key)) {

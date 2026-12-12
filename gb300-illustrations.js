@@ -6,11 +6,11 @@ const GBIllustrations = (() => {
   const label=(x,y,t,size=10,color='#d4e4f4')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-family="system-ui,sans-serif" font-weight="650" font-size="'+size+'">'+t+'</text>';
   const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
   function chip(x,y,w,h,name,color=teal){
-    return repeat(7,i=>wire((x+5+i*(w-10)/6)+','+(y-3)+' '+(x+5+i*(w-10)/6)+','+(y+h+3),'#526473',2))
-      +rect(x,y,w,h,'#122935',color)+rect(x+4,y+4,w-8,h-8,'#1c3543','#42606a',2)+label(x+w/2,y+h/2+4,name,10,color);
+    return '<g class="diagramDevice chip">'+repeat(7,i=>wire((x+5+i*(w-10)/6)+','+(y-3)+' '+(x+5+i*(w-10)/6)+','+(y+h+3),'#526473',2))
+      +rect(x,y,w,h,'#122935',color)+rect(x+4,y+4,w-8,h-8,'#1c3543','#42606a',2)+label(x+w/2,y+h/2+4,name,10,color)+'</g>';
   }
   function appliance(x,y,w,name,color){
-    return rect(x,y,w,32,'url(#metal)',color)+label(x+w/2,y+14,name,10)+repeat(8,i=>rect(x+8+i*(w-16)/8,y+20,5,4,color,'none',1));
+    return '<g class="diagramDevice appliance">'+rect(x,y,w,32,'url(#metal)',color)+label(x+w/2,y+14,name,10)+repeat(8,i=>rect(x+8+i*(w-16)/8,y+20,5,4,color,'none',1))+'</g>';
   }
   function cabinet(x,y,w,h){
     let body=rect(x,y,w,h,'url(#metal)','#687b94',6)+rect(x+7,y+5,w-14,h-10,'#080f19','#334353');
@@ -96,7 +96,13 @@ const GBIllustrations = (() => {
     const plate=host.querySelector('.plate'),notes=host.querySelector('.plateNotes'),detail=host.querySelector('.pinText');
     const pairs=[];
     const svg=plate.querySelector('svg');
+    const devices=Array.from(svg.querySelectorAll('.diagramDevice'));
     function select(i){
+      const point=pins[i];
+      for(const device of devices){
+        const face=device.querySelector('rect').getBBox();
+        device.classList.toggle('diagramSelected',point.x>=face.x && point.x<=face.x+face.width && point.y>=face.y && point.y<=face.y+face.height);
+      }
       pairs.forEach((buttons,n)=>buttons.forEach(b=>b.setAttribute('aria-pressed',n===i)));
       detail.textContent=pins[i].detail;
     }
