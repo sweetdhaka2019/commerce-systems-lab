@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from copy import deepcopy
 import json
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
@@ -129,8 +130,18 @@ def ledger(config, incidents):
     }
 
 
-def write_view(report, path):
-    write_dashboard({"sla": report, "gpu": build_demo()}, path)
+def enterprise_demo(config, incidents):
+    """Reprice the fictional contracts at 100 times the original USD amounts."""
+    scenario = deepcopy(config)
+    scenario["shared_platform_cost"] = money(scenario["shared_platform_cost"]) * 100
+    for account in scenario["accounts"]:
+        for field in ("monthly_fee", "direct_cost", "issued_credit"):
+            account[field] = money(account[field]) * 100
+    return ledger(scenario, incidents)
+
+
+def write_view(report, path, enterprise=None):
+    write_dashboard({"sla": report, "enterprise": enterprise, "gpu": build_demo()}, path)
 
 
 if __name__ == "__main__":
@@ -140,7 +151,10 @@ if __name__ == "__main__":
     p.add_argument("--html", type=Path)
     args = p.parse_args()
     with args.incidents.open(newline="", encoding="utf-8") as handle:
-        result = ledger(json.loads(args.contracts.read_text()), csv.DictReader(handle))
+        rows = list(csv.DictReader(handle))
+    config = json.loads(args.contracts.read_text())
+    result = ledger(config, rows)
     if args.html:
-        write_view(result, args.html)
+        builtin_demo = args.contracts.resolve() == (HERE / "contracts.json").resolve() and args.incidents.resolve() == (HERE / "incidents.csv").resolve()
+        write_view(result, args.html, enterprise_demo(config, rows) if builtin_demo else None)
     print(json.dumps(result, default=str, indent=2))

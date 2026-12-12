@@ -65,7 +65,7 @@ def build():
     import checkout_stream as stream
     import forecast
     import intent_model
-    from finops import ledger
+    from finops import enterprise_demo, ledger
     from fulfillment_agent import CASES, investigate
     from inference_planner import compare
     from search_gateway import evaluate
@@ -103,6 +103,7 @@ def build():
         }
     return {
         "sla": sla,
+        "enterprise": enterprise_demo(config, incidents),
         "gpu": build_demo(),
         "kafka": kafka,
         "forecast": forecasts,

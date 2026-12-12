@@ -26,8 +26,10 @@
     agent: ["Fulfillment agent", "Trace the source records behind each finding and proposed action.", "◇", "#92dfb4"]
   };
   const enabled = Object.keys(configs).filter(k => k === "bot" ? data.mcp?.bot : data[k]);
+  let billingScenario = data.enterprise ? "enterprise" : "original";
+  const billingReport = () => billingScenario === "enterprise" ? data.enterprise : data.sla;
   const tour = [
-    ["sla", "A", "Start with Account A. Its overlapping outages count once. In Service-credit tiers, change 30 minutes to 433. The estimated credit rises from $240 to $960. Use reported downtime to reset."],
+    ["sla", "A", "Start with Account A. Its overlapping outages count once. In Service-credit tiers, change 30 minutes to 433. Compare the estimated credits at the two tiers. Use reported downtime to reset."],
     ["bot", "2", "Ask about Account A and BOX-104 together. Show the two tool calls and the conflicting fulfillment evidence. The shared demo question does not imply a causal link."],
     ["mcp", "15", "Select the invalid account example. The server rejects it at the schema boundary and returns an error the client can handle."],
     ["autobuy", "1", "Compare the original purchase and its duplicate. The same request ID returns the prior decision, and the second delivery spends nothing."],
@@ -89,19 +91,19 @@
   const percent = n => `${number(n,3)}%`;
 
   function tierExplorer(rows) {
-    return panel("Service-credit tiers", "Explore how each fictional contract converts downtime into a credit. Changes here affect the illustration only.", `<div class="tierInputs"><label>Contract <select id="tierAccount">${rows.map(r=>`<option value="${esc(r.account)}">Account ${esc(r.account)}</option>`).join("")}</select></label><label>Downtime (minutes) <input id="tierMinutes" type="number" min="0" max="${data.sla.period_minutes}" step="any"></label><button type="button" id="actualTier">Use reported downtime</button></div><div id="tierSummary" aria-live="polite"></div><div id="tierBands"></div>`);
+    return panel("Service-credit tiers", "Explore how each fictional contract converts downtime into a credit. Changes here affect the illustration only.", `<div class="tierInputs"><label>Contract <select id="tierAccount">${rows.map(r=>`<option value="${esc(r.account)}">Account ${esc(r.account)}</option>`).join("")}</select></label><label>Downtime (minutes) <input id="tierMinutes" type="number" min="0" max="${billingReport().period_minutes}" step="any"></label><button type="button" id="actualTier">Use reported downtime</button></div><div id="tierSummary" aria-live="polite"></div><div id="tierBands"></div>`);
   }
 
   function attachTiers() {
     const account = $("tierAccount");
     if (!account) return;
     const minutes = $("tierMinutes");
-    const row = () => data.sla.accounts.find(r => r.account === account.value);
+    const row = () => billingReport().accounts.find(r => r.account === account.value);
 
     function draw() {
       const r = row(),
         d = minutes.valueAsNumber;
-      if (!Number.isFinite(d) || d < 0 || d > data.sla.period_minutes) {
+      if (!Number.isFinite(d) || d < 0 || d > billingReport().period_minutes) {
         $("tierSummary").textContent = "Enter downtime within the reporting period.";
         $("tierBands").replaceChildren();
         return;
@@ -111,7 +113,7 @@
       const rate = applied?.rate_pct ?? 0,
         credit = +(applied?.credit_usd ?? 0),
         gap = credit - r.issued_credit;
-      const availability = (1 - d / data.sla.period_minutes) * 100;
+      const availability = (1 - d / billingReport().period_minutes) * 100;
       $("tierSummary").innerHTML = `<div class="tierResult"><strong>${esc(money(credit))}</strong><span>Estimated credit · ${number(rate)}% × ${money(r.fee)} monthly fee</span></div><p class="footnote">${number(availability,6)}% availability · ${money(r.issued_credit)} already issued · ${money(gap)} difference</p>`;
       const rows = [
         ["No credit", tiers.length ? `≥ ${percent(tiers[tiers.length-1].below_pct)}` : "All availability levels", "0%", "$0", applied ? "" : "Selected"]
@@ -134,7 +136,7 @@
   let releaseGPU = () => {};
 
   function sla() {
-    const s = data.sla,
+    const s = billingReport(),
       rows = s.accounts.filter(r => choice === "all" || r.account === choice);
     const sum = k => rows.reduce((a, r) => a + Number(r[k]), 0);
     const used = r => {
@@ -151,7 +153,7 @@
     ];
     const flow = panel("Monthly fee breakdown", "Net billed less cloud cost gives the contribution.", `<div class="stack">${cash.map(([,v,c])=>`<i style="--tone:${c};width:${Math.max(0,v)/Math.max(1,sum("fee"))*100}%"></i>`).join("")}</div>` + table(["Component", "USD"], cash.map(([l, v]) => [l, money(v)])));
     return stats([
-      ["Net billed", money(sum("net_billed")), "Monthly fees less issued credits"],
+      ["Net billed", money(sum("net_billed")), money(sum("fee")) + " fees less " + money(sum("issued_credit")) + " issued credits"],
       ["Cloud cost", money(sum("cloud_cost")), "Direct and shared allocation"],
       ["Contribution", money(sum("contribution")), "After cloud costs"],
       ["Credit gap", money(sum("credit_gap")), `${missed} of ${rows.length} below target`]
@@ -348,6 +350,16 @@
     $("nav").innerHTML = enabled.map(k => `<a href="#${k}" ${k===page?'aria-current="page"':""}><span class="ico" aria-hidden="true" style="--accent:${configs[k][3]}">${configs[k][2]}</span>${esc(configs[k][0])}</a>`).join("");
     if (data.kafka) $("nav").insertAdjacentHTML("beforeend", '<a href="./gb300.html"><span class="ico" aria-hidden="true" style="--accent:#92dfb4">▦</span>GB300 · Jira lab</a><a href="./power-automate.html"><span class="ico" aria-hidden="true" style="--accent:#a4cbff">⇥</span>Power Automate</a>');
     $("controls").innerHTML = `<span class="period">${esc(period)}</span><label class="filter">${esc(label)}<select id="choose">${options.map(([k,v])=>`<option value="${esc(k)}"${k===choice?" selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
+    if (page === "sla" && data.enterprise) {
+      $("choose").closest("label").insertAdjacentHTML("beforebegin", '<label class="filter">Billing scenario<select id="billingScenario"><option value="enterprise">Enterprise demo · 100×</option><option value="original">Original demo · 1×</option></select></label>');
+      $("billingScenario").value = billingScenario;
+      $("billingScenario").onchange = event => {
+        billingScenario = event.target.value;
+        render();
+        $("billingScenario").focus();
+      };
+    }
+    $("content").dataset.view = page;
     $("choose").onchange = e => {
       choice = e.target.value;
       render()
