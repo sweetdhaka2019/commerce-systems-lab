@@ -69,6 +69,12 @@
     const down=selected==='C07'&&events[step][3]>0;
     const allocated=['C07','C08'].includes(selected);
     el('tray').innerHTML='<h3>'+selected+' · '+(sw?'NVLink switch tray':'Compute tray')+'</h3><p>'+(sw?'Two NVSwitch chips route in-rack GPU traffic. This tray has no customer GPU allocation.':(allocated?'Four GPUs in the demo allocation. ':'Four GPUs outside the demo customer allocation. ')+(down?'The scheduler reports the tray unavailable.':'The tray is healthy at this point in the replay.'))+'</p><button id="inspectTray">Explore this component ↓</button>';
+    if (!sw) {
+      const link=document.createElement('a');
+      link.className='simLink';link.href='#node-impact';link.textContent='Simulate this node going offline ↓';
+      link.onclick=()=>el('node-impact').dispatchEvent(new CustomEvent('select-demo-node',{detail:selected}));
+      el('tray').append(link);
+    }
     el('inspectTray').onclick=()=>{routeStop();inspect(sw?'nvswitch':'compute',true);el('architecture').scrollIntoView();};
   }
   function drawRack() {
@@ -157,6 +163,10 @@
     if(reveal){for(let p=button.parentElement;p&&p!==el('tree');p=p.parentElement){if(p.tagName==='DETAILS')p.open=true;}}
     const [label,url]=hardwareSources[source];
     el('component').innerHTML='<p class="label">Selected component</p><h3>'+name+'</h3><figure id="partFigure" aria-label="Annotated component schematic"></figure><p>'+desc+'</p><p><b>Workload role.</b> '+role+'</p><p><b>Incident evidence.</b> '+evidence+'</p><a href="'+url+'">'+label+' ↗</a>';
+    if (['rack','compute','super','b300'].includes(key)) {
+      const link=document.createElement('a');link.href='#node-impact';link.textContent='Simulate one node offline →';link.className='simLink';
+      el('component').append(link);
+    }
     GBIllustrations.render(el('partFigure'),key,pinIndex);
   }
   function routeStop(){clearInterval(routeTimer);routeTimer=null;el('trace').textContent='▶ Trace path';}

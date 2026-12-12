@@ -1435,13 +1435,16 @@ function mountGPU() {
     $("title").textContent = name;
     $("description").textContent = desc;
     $("nav").innerHTML = enabled.map(k => `<a href="#${k}" ${k===page?'aria-current="page"':""}><span class="ico" aria-hidden="true" style="--accent:${configs[k][3]}">${configs[k][2]}</span>${esc(configs[k][0])}</a>`).join("");
-    if (data.kafka) $("nav").insertAdjacentHTML("beforeend", '<a href="./gb300.html"><span class="ico" aria-hidden="true" style="--accent:#92dfb4">▦</span>GB300 · Jira lab</a>');
+    if (data.kafka) $("nav").insertAdjacentHTML("beforeend", '<a href="./gb300.html"><span class="ico" aria-hidden="true" style="--accent:#92dfb4">▦</span>GB300 · Jira lab</a><a href="./power-automate.html"><span class="ico" aria-hidden="true" style="--accent:#a4cbff">⇥</span>Power Automate</a>');
     $("controls").innerHTML = `<span class="period">${esc(period)}</span><label class="filter">${esc(label)}<select id="choose">${options.map(([k,v])=>`<option value="${esc(k)}"${k===choice?" selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
     $("choose").onchange = e => {
       choice = e.target.value;
       render()
     };
     $("content").innerHTML = renderers[page]();
+    if (page === "gpu" && data.kafka) {
+      $("content").insertAdjacentHTML("afterbegin", '<a class="gpuLaunch" href="./gb300.html#node-impact"><strong>Simulate a GB300 node outage</strong><span>Choose one of 18 nodes and inspect its four GPUs →</span></a>');
+    }
     attachInference();
     attachTiers();
     releaseGPU = mountGPU();
