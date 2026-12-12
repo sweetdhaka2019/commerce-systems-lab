@@ -1,0 +1,11 @@
+{
+  "currency": "USD",
+  "start": "2025-04-01T00:00:00Z",
+  "end": "2025-05-01T00:00:00Z",
+  "shared_platform_cost": "1800.00",
+  "accounts": [
+    {"id":"A","services":["storefront","checkout"],"target":99.95,"monthly_fee":"12000","issued_credit":"90","direct_cost":"1800","usage_units":60,"credit_bands":[[99.0,"0.08"],[99.95,"0.02"]]},
+    {"id":"B","services":["checkout"],"target":99.9,"monthly_fee":"6500","issued_credit":"0","direct_cost":"1150","usage_units":30,"credit_bands":[[99.0,"0.06"],[99.9,"0.015"]]},
+    {"id":"C","services":["search"],"target":99.8,"monthly_fee":"4500","issued_credit":"0","direct_cost":"780","usage_units":10,"credit_bands":[[99.0,"0.05"],[99.8,"0.01"]]}
+  ]
+}
