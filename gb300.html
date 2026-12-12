@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>GB300 Incident Lab · Commerce Systems Lab</title><link rel="stylesheet" href="gb300.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to demo</a>
+<header><a href="./#gpu">← Commerce Systems Lab</a><span>Public portfolio · simulated Jira workflow</span></header>
+<main id="main">
+<section class="intro"><div><p class="label">AI infrastructure / Incident operations</p><h1>GB300 Incident Lab</h1><p>Trace a compute-tray outage from the first hardware alert to restored inference and a monthly credit review.</p><a class="introLink" href="#architecture">Explore the architecture tree ↓</a></div><div class="introMark" aria-hidden="true"><i></i><i></i><i></i></div></section>
+<div class="toolbar"><div><span class="label">Incident replay</span><strong>June 12, 2025 <small>UTC</small></strong></div><div class="actions"><button id="back" aria-label="Previous event">←</button><button id="play" class="primary">▶ Play replay</button><button id="next" aria-label="Next event">→</button><button id="reset">Restart</button></div></div>
+<div class="stageTrack" id="track" aria-label="Replay events"></div>
+<div class="columns">
+<section class="panel" aria-labelledby="rackTitle"><div class="panelHead"><div><p class="label">Hardware topology</p><h2 id="rackTitle">GB300 NVL72 rack</h2></div><span class="pill">72 GPUs</span></div><p class="hint">Select a tray to inspect it. This logical map groups trays by function.</p>
+<div class="rack" id="rack"></div><div class="legend"><span>● Healthy</span><span>◆ Affected</span><span>▣ Customer allocation</span></div><div class="detail" id="tray"></div></section>
+<section class="panel" aria-labelledby="issueTitle"><div class="panelHead"><div><p class="label">Jira-style incident board</p><h2 id="issueTitle">Infrastructure operations</h2></div><span class="pill">Demo data</span></div>
+<div class="board" id="board"></div><article class="detail ticket" id="ticket"></article>
+<h3>Evidence timeline</h3><ol class="timeline" id="timeline"></ol></section>
+</div>
+<section class="panel ledger"><div class="panelHead"><div><p class="label">SLA &amp; FinOps</p><h2>Customer capacity ledger</h2></div><a href="./#gpu">Monthly credit demo ↗</a></div><div class="metrics"><div><span>Replay clock · UTC</span><strong id="clock"></strong></div><div><span>Unavailable allocation</span><strong id="offline"></strong></div><div><span>Lost GPU-minutes</span><strong id="lost"></strong></div><div><span>Estimated credit</span><strong id="credit"></strong></div></div><p id="math"></p></section>
+<section class="panel guide" id="architecture"><p class="label">Architecture field guide</p><h2>GB300 architecture tree</h2><p class="hint">Select a component to read its design and incident evidence. Use the disclosure arrows to expand branches, or trace a message one hop at a time.</p><div class="actions"><label>Network path <select id="path"><option value="up">Within a rack · NVLink</option><option value="out">Between racks · leaf and spine</option></select></label><button id="trace">▶ Trace path</button><button id="hop">Next hop →</button></div><p class="hint" id="routeCaption"></p><div class="route" id="route" aria-label="Network path"></div><div class="treeLayout"><div class="tree" id="tree" aria-label="Component hierarchy"></div><div class="detail treeInspect"><article id="component" aria-live="polite"></article><button id="returnTree">Return to selected tree item ↑</button></div></div></section>
+<footer>Independent educational simulation. Hardware specifications follow NVIDIA’s published reference design. Tickets, telemetry, customer allocation, contract terms and dates are fictional.</footer>
+<div id="announce" class="sr" aria-live="polite"></div>
+</main><script src="gb300-tree.js"></script><script src="gb300.js"></script></body></html>

@@ -8,6 +8,7 @@ Engineering projects for a fictional online bookstore. Each starts with an opera
 
 | Project | Engineering question | Result from the included demo |
 |---|---|---|
+| [GB300 architecture and Jira incident lab](https://sweetdhaka2019.github.io/commerce-systems-lab/gb300.html) | Which hardware path failed, when did inference recover, and what capacity credit applies? | Explore the clickable rack and network tree, trace NVLink or leaf–spine hops, and replay three synthetic issues. Four reserved GPUs were unavailable for 45 minutes. |
 | [Checkout event streaming](#checkout-event-streaming) | Can a Kafka consumer recover after its database write succeeds and its offset commit is interrupted? | 10,059 deliveries reconstructed 9,639 unique events across three partitions. |
 | [Multi-SLA revenue and FinOps](#multi-sla-revenue-and-finops) | How do shared outages affect three customer contracts and the monthly billing ledger? | Two overlapping incidents produced 30 minutes for A, 20 for B and zero for C. |
 | [Demand forecasting](#demand-forecasting) | Does a promotion-aware forecast beat the same weekday last week? | 9.64% weighted error versus 20.65% across 336 held-out forecasts. |

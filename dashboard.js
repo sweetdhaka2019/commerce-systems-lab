@@ -346,6 +346,7 @@
     $("title").textContent = name;
     $("description").textContent = desc;
     $("nav").innerHTML = enabled.map(k => `<a href="#${k}" ${k===page?'aria-current="page"':""}><span class="ico" aria-hidden="true" style="--accent:${configs[k][3]}">${configs[k][2]}</span>${esc(configs[k][0])}</a>`).join("");
+    if (data.kafka) $("nav").insertAdjacentHTML("beforeend", '<a href="./gb300.html"><span class="ico" aria-hidden="true" style="--accent:#92dfb4">▦</span>GB300 · Jira lab</a>');
     $("controls").innerHTML = `<span class="period">${esc(period)}</span><label class="filter">${esc(label)}<select id="choose">${options.map(([k,v])=>`<option value="${esc(k)}"${k===choice?" selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
     $("choose").onchange = e => {
       choice = e.target.value;
