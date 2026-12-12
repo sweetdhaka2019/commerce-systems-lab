@@ -18,6 +18,8 @@ Engineering projects for a fictional online bookstore. Each starts with an opera
 
 [Explore NVFP4 on the GB300](https://sweetdhaka2019.github.io/commerce-systems-lab/gb300.html?part=nvfp4#architecture) to inspect a 16-value block, its shared scale and the Tensor Core that uses the scaled inputs.
 
+[Browse the GB300 tools and controllers](https://sweetdhaka2019.github.io/commerce-systems-lab/gb300.html#tools) for a searchable, source-linked guide to hardware management, GPU health, networking, communication libraries and workload scheduling.
+
 ## Run locally
 
 Tested with Python 3.13. From the repository directory, create and activate a virtual environment, then run:

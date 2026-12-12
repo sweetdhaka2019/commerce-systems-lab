@@ -59,3 +59,12 @@
 @media(max-width:880px){.simLayout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.simLink{margin-left:0;margin-right:8px}.simDots{gap:2px}.simGpu b,.simGpu span{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.simGpu.failed{animation:impactFlash .45s ease-out}@keyframes impactFlash{from{box-shadow:inset 0 0 14px #ffac6f}to{box-shadow:none}}}
+
+.toolLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0}
+#toolList{display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px}
+#toolList button{padding:5px 10px}
+#toolList button[aria-pressed=true]{background:#9be6db;border-color:#9be6db;color:#10252c;font-weight:bold}
+#toolSearch{max-width:100%;padding:7px;background:#142337;border:1px solid #40566f;color:#edf4ff;border-radius:5px}
+#toolInspector{margin:0}#toolInspector h3{margin-top:10px}
+#toolCount{font:600 13px ui-monospace,monospace;color:#97e8da}#tools{scroll-margin-top:12px}
+@media(max-width:760px){.toolLayout{grid-template-columns:minmax(0,1fr)}}
