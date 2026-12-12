@@ -40,8 +40,8 @@
     ],
     compute: [
       ['CUDA','GPU programming platform','Provides the programming model and tools for launching GPU kernels.','Confirm whether the failure occurs during device discovery, kernel launch or execution.','cuda',stack+'#cuda-software-platform'],
-      ['NCCL','Communication library','The NVIDIA Collective Communications Library exchanges and combines data across a group of GPUs. AllReduce, for example, combines contributions and returns the result to every participant.','For a stalled model replica, identify the participating GPUs and the collective that stopped making progress.','nccl','https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/overview.html'],
-      ['nccl-tests','Benchmark suite','Tests the correctness and performance of NCCL operations, including AllReduce.','Compare the same message size and GPU group on healthy and affected paths. A passing single-tray test does not exercise a cross-tray path.','nccl','https://github.com/NVIDIA/nccl-tests'],
+      ['NCCL','Communication library','NCCL is the NVIDIA Collective Communications Library. Suppose four GPUs each compute part of an answer. An operation called AllReduce combines their partial results and gives the combined result to all four.','All four GPUs need the result before they can continue. Use nccl-tests to measure how long that exchange takes. Use link telemetry to see how much traffic flowed while the job ran.','nccl','https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/overview.html'],
+      ['nccl-tests','Benchmark suite','Run the same AllReduce exchange with a known message size and time it. Bandwidth (BW) tells you how much data moved per second.','Keep the GPU group and message size fixed. Read algbw for message size divided by time. The busbw column adjusts that rate for the operation and number of GPUs.','nccl','https://github.com/NVIDIA/nccl-tests'],
       ['NVSHMEM','GPU communication library','Offers a shared address-space programming model across multiple GPUs and supports communication from GPU kernels.','Inspect the participating processing elements and the remote-memory operation involved.','fabric',stack+'#nvidia-collective-communication-library'],
       ['UCX','Communication framework','Unified Communication X supplies communication interfaces over supported network transports.','Check which transport and devices the application selected for the transfer.','hca',stack+'#nvidia-collective-communication-library']
     ],
@@ -51,7 +51,35 @@
       ['Kubernetes','Workload orchestrator','Schedules containerized workloads and tracks the state of pods and nodes.','Use pod placement and readiness alongside a request probe to establish when inference recovered.','serving','https://kubernetes.io/docs/concepts/overview/']
     ]
   };
+  const questions = {
+    "BMC": "Did the tray lose power, or did its operating system stop answering?",
+    "Redfish": "How can a script read the tray’s hardware status?",
+    "NVSM": "Which component needs attention first?",
+    "MFT": "Are the two network adapters running the same firmware?",
+    "nvidia-smi": "Can the server still see all four GPUs?",
+    "NVML": "How can my dashboard read GPU health directly from the driver?",
+    "DCGM": "Did a GPU report an error when the job slowed down?",
+    "DCGM Exporter": "How do GPU readings reach a monitoring dashboard?",
+    "Prometheus": "When did traffic drop, and how long did it stay low?",
+    "NVOS": "What does the switch itself report about this port?",
+    "Fabric Manager": "Did the GPUs and switches finish setting up their connections?",
+    "NVLSM": "Did the rack discover all the expected NVLink paths?",
+    "NMX-Controller": "Are the services that manage the rack fabric available?",
+    "NMX-Telemetry": "Which NVLink switch saw traffic change first?",
+    "InfiniBand subnet manager": "Did the remote server’s adapter join the network?",
+    "DOCA": "Which software helps BlueField handle work for the server?",
+    "IMEX": "Why can’t a GPU use memory shared by a different node?",
+    "CUDA": "Did the application successfully launch work on the GPU?",
+    "NCCL": "Why does one slow GPU make the whole group wait?",
+    "nccl-tests": "How fast can these GPUs exchange the same message?",
+    "NVSHMEM": "How does one GPU access data held by a peer?",
+    "UCX": "Which network path did the application actually use?",
+    "Mission Control": "Where did the workload go after the tray failed?",
+    "Slurm": "Was the failed node assigned to this job?",
+    "Kubernetes": "Has the replacement inference worker started serving requests?"
+};
   const items = Object.entries(entries).flatMap(([group, rows]) => rows.map(([name,type,purpose,evidence,part,source]) => ({group,name,type,purpose,evidence,part,source})));
+  const bandwidthTools = new Set(['NCCL','nccl-tests','DCGM Exporter','Prometheus','NMX-Telemetry','DCGM']);
   const byId = id => document.getElementById(id);
   const groupFilter=byId('toolGroup'),search=byId('toolSearch'),list=byId('toolList'),inspector=byId('toolInspector');
   for (const [id,name] of Object.entries(groups)) groupFilter.add(new Option(name+' ('+entries[id].length+')',id));
@@ -62,15 +90,21 @@
     inspector.hidden=false;
     byId('toolKind').textContent=groups[item.group]+' / '+item.type;
     byId('toolName').textContent=item.name;
+    byId('toolQuestion').textContent=questions[item.name];
     byId('toolPurpose').textContent=item.purpose;
+    byId('bwExample').hidden=!bandwidthTools.has(item.name);
     byId('toolEvidence').textContent=item.evidence;
     byId('toolDiagram').href='?part='+item.part+'#architecture';
     byId('toolSource').href=item.source;
   }
   function render(){
-    const query=search.value.toLowerCase().trim();
-    const visible=items.filter(item=>(!groupFilter.value || item.group===groupFilter.value) &&
-      [item.name,item.type,item.purpose,item.evidence,groups[item.group]].join(' ').toLowerCase().includes(query));
+    const terms=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const visible=items.filter(item=>{
+      if(groupFilter.value && item.group!==groupFilter.value)return false;
+      const related=bandwidthTools.has(item.name)?'NCCL BW bandwidth monitor':'';
+      const text=[item.name,item.type,item.purpose,item.evidence,questions[item.name],groups[item.group],related].join(' ').toLowerCase();
+      return terms.every(term=>text.includes(term));
+    });
     byId('toolCount').textContent=visible.length+' of '+items.length+' entries';
     list.replaceChildren();
     for(const item of visible){
@@ -80,5 +114,25 @@
     if(visible.length)inspect(visible.find(v=>v.name===active)||visible[0]);
     else {inspector.hidden=true;list.textContent='No matching entries. Clear the search or choose another category.';}
   }
+  function showBandwidth(mode){
+    const benchmark=mode==='test';
+    byId('bwTest').setAttribute('aria-pressed',String(benchmark));
+    byId('bwMonitor').setAttribute('aria-pressed',String(!benchmark));
+    const values=benchmark?[100,50]:[8,75,70,12];
+    const labels=benchmark?['10 ms','20 ms']:['00:00','00:10','00:20','00:30'];
+    byId('bwChart').replaceChildren(...values.map((rate,i)=>{
+      const row=document.createElement('div');
+      row.className='bwRow';
+      row.innerHTML='<span>'+labels[i]+'</span><i><b style="width:'+rate+'%"></b></i><strong>'+rate+' GB/s</strong>';
+      return row;
+    }));
+    byId('bwRead').textContent=benchmark
+      ? 'Same four GPUs, same 1 GB message. Doubling the time from 10 to 20 milliseconds halves algorithm bandwidth from 100 to 50 gigabytes per second.'
+      : 'Each bar is one 10-second sample of data sent over NVLink by a GPU. DCGM Exporter can expose supported transmit and receive rates to Prometheus. A quiet link can simply mean the job had less data to send.';
+    byId('bwDocs').href=benchmark?'https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md':'https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html';
+  }
+  byId('bwTest').onclick=()=>showBandwidth('test');
+  byId('bwMonitor').onclick=()=>showBandwidth('monitor');
+  showBandwidth('test');
   groupFilter.onchange=render;search.oninput=render;render();
 })();
