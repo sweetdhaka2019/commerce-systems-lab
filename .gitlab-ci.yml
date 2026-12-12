@@ -1,0 +1,30 @@
+image: python:3.13-slim
+
+stages:
+  - test
+  - build
+
+verify:
+  stage: test
+  script:
+    - python -m pip install -r requirements-demo.txt
+    - python -m unittest discover -v
+    - python record_mcp.py
+    - python -c "import json; from pathlib import Path; r=json.loads(Path('mcp-replay.json').read_text()); assert len(r['calls']) == 16 and r['calls'][-1]['error']"
+  artifacts:
+    paths:
+      - mcp-replay.json
+
+build_dashboard:
+  stage: build
+  needs:
+    - job: verify
+      artifacts: true
+  script:
+    - python -m pip install -r requirements.txt
+    - python dashboard.py
+    - mkdir -p public
+    - cp index.html public/index.html
+  artifacts:
+    paths:
+      - public/

@@ -5,7 +5,7 @@ import csv
 import json
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
-from html import escape
+from dashboard import write_dashboard
 from pathlib import Path
 
 from uptime import instant, summarize
@@ -104,56 +104,18 @@ def ledger(config, incidents):
         "contribution",
     )
     totals = {field: sum(row[field] for row in report) for field in fields}
-    return {"accounts": report, "totals": totals}
+    return {
+        "accounts": report,
+        "totals": totals,
+        "start": config["start"],
+        "end": config["end"],
+        "period_minutes": float(period / 60),
+        "currency": config["currency"],
+    }
 
 
 def write_view(report, path):
-    columns = {
-        "account": "Account",
-        "target_pct": "Target %",
-        "availability_pct": "Actual %",
-        "downtime_min": "Downtime min",
-        "fee": "Monthly fee",
-        "estimated_credit": "Est. credit",
-        "issued_credit": "Issued credit",
-        "credit_gap": "Credit gap",
-        "net_billed": "Net billed",
-        "shared_cost": "Shared cost",
-        "cloud_cost": "Cloud cost",
-        "contribution": "Contribution",
-    }
-
-    def cell(row, key):
-        v = row.get(key, "")
-        if isinstance(v, Decimal):
-            return "$" + format(v, ",.2f")
-        return escape(str(v))
-
-    def htmlrow(row):
-        return (
-            "<tr>" + "".join("<td>" + cell(row, k) + "</td>" for k in columns) + "</tr>"
-        )
-
-    head = "".join("<th scope='col'>" + v + "</th>" for v in columns.values())
-    rows = "".join(htmlrow(row) for row in report["accounts"])
-    total = htmlrow({"account": "Total", **report["totals"]})
-    path.write_text(
-        """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Commerce SLA and FinOps</title><style>body{font:16px system-ui;color:#183249;background:#f4f7fa;margin:5vw}
-main{max-width:1400px;margin:auto}section{overflow:auto;background:white;border:1px solid #c9d7df;border-radius:8px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.85rem;text-align:right;border-bottom:1px solid #dde5ea;white-space:nowrap}
-th{background:#15394c;color:white}td:first-child,th:first-child{text-align:left}tfoot{font-weight:700;background:#e5f4f2}p{line-height:1.5;max-width:80ch}</style><main>
-<h1>Commerce SLA and FinOps</h1><p>Fictional monthly contracts in USD. A positive credit gap is the estimate above credits already issued.</p>
-<section><table><thead><tr>"""
-        + head
-        + "</tr></thead><tbody>"
-        + rows
-        + "</tbody><tfoot>"
-        + total
-        + """</tfoot></table></section>
-<p>Net billed equals monthly fees less issued credits. Cloud cost includes direct and allocated shared cost. Contribution equals net billed less cloud cost.</p></main></html>""",
-        encoding="utf-8",
-    )
+    write_dashboard({"sla": report}, path)
 
 
 if __name__ == "__main__":

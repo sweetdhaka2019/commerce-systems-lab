@@ -1,0 +1,595 @@
+{
+  "server": "Commerce Systems Lab",
+  "protocol": "2025-11-25",
+  "tools": [
+    {
+      "name": "account_credit",
+      "description": "Reconcile estimated and issued credits for one fictional account in USD.",
+      "schema": {
+        "properties": {
+          "account": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Account",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account"
+        ],
+        "title": "account_creditArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "fulfillment_evidence",
+      "description": "Read evidence for a synthetic order and return a proposed action.",
+      "schema": {
+        "properties": {
+          "case": {
+            "title": "Case",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case"
+        ],
+        "title": "fulfillment_evidenceArguments",
+        "type": "object"
+      }
+    },
+    {
+      "name": "autobuy_receipt",
+      "description": "Inspect one simulated purchase decision. The catalog and wallet are fictional.",
+      "schema": {
+        "properties": {
+          "scenario": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "title": "Scenario",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario"
+        ],
+        "title": "autobuy_receiptArguments",
+        "type": "object"
+      }
+    }
+  ],
+  "resources": [
+    "lab://catalog"
+  ],
+  "catalog": {
+    "accounts": [
+      "A",
+      "B",
+      "C"
+    ],
+    "cases": [
+      "BOX-101",
+      "BOX-102",
+      "BOX-103",
+      "BOX-104",
+      "BOX-105",
+      "BOX-106"
+    ],
+    "dataset": "fictional"
+  },
+  "calls": [
+    {
+      "tool": "account_credit",
+      "arguments": {
+        "account": "A"
+      },
+      "result": {
+        "account": "A",
+        "downtime_min": "30.0",
+        "estimated_credit": "240.00",
+        "issued_credit": "90",
+        "credit_gap": "150.00",
+        "net_billed": "11910"
+      },
+      "error": false
+    },
+    {
+      "tool": "account_credit",
+      "arguments": {
+        "account": "B"
+      },
+      "result": {
+        "account": "B",
+        "downtime_min": "20.0",
+        "estimated_credit": "0.00",
+        "issued_credit": "0",
+        "credit_gap": "0.00",
+        "net_billed": "6500"
+      },
+      "error": false
+    },
+    {
+      "tool": "account_credit",
+      "arguments": {
+        "account": "C"
+      },
+      "result": {
+        "account": "C",
+        "downtime_min": "0.0",
+        "estimated_credit": "0.00",
+        "issued_credit": "0",
+        "credit_gap": "0.00",
+        "net_billed": "4500"
+      },
+      "error": false
+    },
+    {
+      "tool": "fulfillment_evidence",
+      "arguments": {
+        "case": "BOX-101"
+      },
+      "result": {
+        "case": "BOX-101",
+        "finding": "stock_shortage",
+        "proposal": "Request a warehouse stock check.",
+        "evidence": {
+          "order": {
+            "id": "BOX-101/order/v1",
+            "value": "late"
+          },
+          "warehouse": {
+            "id": "BOX-101/warehouse/v1",
+            "value": "short"
+          },
+          "carrier": {
+            "id": "BOX-101/carrier/v1",
+            "value": "pending"
+          }
+        },
+        "trace": [
+          {
+            "tool": "order",
+            "planner": "local"
+          },
+          {
+            "tool": "warehouse",
+            "planner": "local"
+          },
+          {
+            "tool": "carrier",
+            "planner": "local"
+          }
+        ]
+      },
+      "error": false
+    },
+    {
+      "tool": "fulfillment_evidence",
+      "arguments": {
+        "case": "BOX-102"
+      },
+      "result": {
+        "case": "BOX-102",
+        "finding": "missed_pickup",
+        "proposal": "Request a new carrier pickup.",
+        "evidence": {
+          "order": {
+            "id": "BOX-102/order/v1",
+            "value": "late"
+          },
+          "warehouse": {
+            "id": "BOX-102/warehouse/v1",
+            "value": "packed"
+          },
+          "carrier": {
+            "id": "BOX-102/carrier/v1",
+            "value": "missed_pickup"
+          }
+        },
+        "trace": [
+          {
+            "tool": "order",
+            "planner": "local"
+          },
+          {
+            "tool": "warehouse",
+            "planner": "local"
+          },
+          {
+            "tool": "carrier",
+            "planner": "local"
+          }
+        ]
+      },
+      "error": false
+    },
+    {
+      "tool": "fulfillment_evidence",
+      "arguments": {
+        "case": "BOX-103"
+      },
+      "result": {
+        "case": "BOX-103",
+        "finding": "unknown",
+        "proposal": "Ask an operator for more evidence.",
+        "evidence": {
+          "order": {
+            "id": "BOX-103/order/v1",
+            "value": "late"
+          },
+          "warehouse": {
+            "id": "BOX-103/warehouse/v1",
+            "value": null
+          },
+          "carrier": {
+            "id": "BOX-103/carrier/v1",
+            "value": "pending"
+          }
+        },
+        "trace": [
+          {
+            "tool": "order",
+            "planner": "local"
+          },
+          {
+            "tool": "warehouse",
+            "planner": "local"
+          },
+          {
+            "tool": "carrier",
+            "planner": "local"
+          }
+        ]
+      },
+      "error": false
+    },
+    {
+      "tool": "fulfillment_evidence",
+      "arguments": {
+        "case": "BOX-104"
+      },
+      "result": {
+        "case": "BOX-104",
+        "finding": "conflict",
+        "proposal": "Ask an operator to reconcile the warehouse and carrier events.",
+        "evidence": {
+          "order": {
+            "id": "BOX-104/order/v1",
+            "value": "late"
+          },
+          "warehouse": {
+            "id": "BOX-104/warehouse/v1",
+            "value": "short"
+          },
+          "carrier": {
+            "id": "BOX-104/carrier/v1",
+            "value": "delivered"
+          }
+        },
+        "trace": [
+          {
+            "tool": "order",
+            "planner": "local"
+          },
+          {
+            "tool": "warehouse",
+            "planner": "local"
+          },
+          {
+            "tool": "carrier",
+            "planner": "local"
+          }
+        ]
+      },
+      "error": false
+    },
+    {
+      "tool": "fulfillment_evidence",
+      "arguments": {
+        "case": "BOX-105"
+      },
+      "result": {
+        "case": "BOX-105",
+        "finding": "complete",
+        "proposal": "Close the investigation.",
+        "evidence": {
+          "order": {
+            "id": "BOX-105/order/v1",
+            "value": "complete"
+          },
+          "carrier": {
+            "id": "BOX-105/carrier/v1",
+            "value": "delivered"
+          }
+        },
+        "trace": [
+          {
+            "tool": "order",
+            "planner": "local"
+          },
+          {
+            "tool": "carrier",
+            "planner": "local"
+          }
+        ]
+      },
+      "error": false
+    },
+    {
+      "tool": "fulfillment_evidence",
+      "arguments": {
+        "case": "BOX-106"
+      },
+      "result": {
+        "case": "BOX-106",
+        "finding": "unknown",
+        "proposal": "Ask an operator for more evidence.",
+        "evidence": {
+          "order": {
+            "id": "BOX-106/order/v1",
+            "value": "late"
+          },
+          "warehouse": {
+            "id": "BOX-106/warehouse/v1",
+            "value": "packed"
+          },
+          "carrier": {
+            "id": "BOX-106/carrier/v1",
+            "value": "pending"
+          }
+        },
+        "trace": [
+          {
+            "tool": "order",
+            "planner": "local"
+          },
+          {
+            "tool": "warehouse",
+            "planner": "local"
+          },
+          {
+            "tool": "carrier",
+            "planner": "local"
+          }
+        ]
+      },
+      "error": false
+    },
+    {
+      "tool": "autobuy_receipt",
+      "arguments": {
+        "scenario": 0
+      },
+      "result": {
+        "label": "Purchase within limits",
+        "key": "demo-1",
+        "sku": "atlas",
+        "quantity": 2,
+        "limit": 2000,
+        "price": 1800,
+        "decision": "simulated purchase",
+        "before": 10000,
+        "after": 6400,
+        "stock": 2
+      },
+      "error": false
+    },
+    {
+      "tool": "autobuy_receipt",
+      "arguments": {
+        "scenario": 1
+      },
+      "result": {
+        "label": "Duplicate delivery",
+        "key": "demo-1",
+        "sku": "atlas",
+        "quantity": 2,
+        "limit": 2000,
+        "price": 1800,
+        "decision": "replayed: simulated purchase",
+        "before": 6400,
+        "after": 6400,
+        "stock": 2
+      },
+      "error": false
+    },
+    {
+      "tool": "autobuy_receipt",
+      "arguments": {
+        "scenario": 2
+      },
+      "result": {
+        "label": "Changed request ID payload",
+        "key": "demo-1",
+        "sku": "atlas",
+        "quantity": 1,
+        "limit": 2000,
+        "price": 1800,
+        "decision": "id conflict",
+        "before": 6400,
+        "after": 6400,
+        "stock": 2
+      },
+      "error": false
+    },
+    {
+      "tool": "autobuy_receipt",
+      "arguments": {
+        "scenario": 3
+      },
+      "result": {
+        "label": "Price above limit",
+        "key": "demo-2",
+        "sku": "lamp",
+        "quantity": 1,
+        "limit": 2200,
+        "price": 2800,
+        "decision": "price limit",
+        "before": 6400,
+        "after": 6400,
+        "stock": 2
+      },
+      "error": false
+    },
+    {
+      "tool": "autobuy_receipt",
+      "arguments": {
+        "scenario": 4
+      },
+      "result": {
+        "label": "Insufficient stock",
+        "key": "demo-3",
+        "sku": "atlas",
+        "quantity": 3,
+        "limit": 2000,
+        "price": 1800,
+        "decision": "insufficient stock",
+        "before": 6400,
+        "after": 6400,
+        "stock": 2
+      },
+      "error": false
+    },
+    {
+      "tool": "autobuy_receipt",
+      "arguments": {
+        "scenario": 5
+      },
+      "result": {
+        "label": "Budget exceeded",
+        "key": "demo-4",
+        "sku": "journal",
+        "quantity": 6,
+        "limit": 1500,
+        "price": 1250,
+        "decision": "over budget",
+        "before": 6400,
+        "after": 6400,
+        "stock": 8
+      },
+      "error": false
+    },
+    {
+      "tool": "account_credit",
+      "arguments": {
+        "account": "Z"
+      },
+      "result": {
+        "isError": true,
+        "message": "Error executing tool account_credit: 1 validation error for account_creditArguments\naccount\n  Input should be 'A', 'B' or 'C' [type=literal_error, input_value='Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      "error": true
+    }
+  ],
+  "bot": [
+    {
+      "question": "What is the credit gap for account A?",
+      "steps": [
+        {
+          "tool": "account_credit",
+          "arguments": {
+            "account": "A"
+          },
+          "error": false,
+          "summary": "Account A has USD 240.00 in estimated credits and USD 90 issued. The difference is USD 150.00.",
+          "sources": [
+            "contracts.json",
+            "incidents.csv"
+          ]
+        }
+      ],
+      "answer": "Account A has USD 240.00 in estimated credits and USD 90 issued. The difference is USD 150.00."
+    },
+    {
+      "question": "Why is BOX-102 delayed?",
+      "steps": [
+        {
+          "tool": "fulfillment_evidence",
+          "arguments": {
+            "case": "BOX-102"
+          },
+          "error": false,
+          "summary": "BOX-102: missed pickup. Request a new carrier pickup.",
+          "sources": [
+            "BOX-102/order/v1",
+            "BOX-102/warehouse/v1",
+            "BOX-102/carrier/v1"
+          ]
+        }
+      ],
+      "answer": "BOX-102: missed pickup. Request a new carrier pickup."
+    },
+    {
+      "question": "Review account A and BOX-104 together.",
+      "steps": [
+        {
+          "tool": "account_credit",
+          "arguments": {
+            "account": "A"
+          },
+          "error": false,
+          "summary": "Account A has USD 240.00 in estimated credits and USD 90 issued. The difference is USD 150.00.",
+          "sources": [
+            "contracts.json",
+            "incidents.csv"
+          ]
+        },
+        {
+          "tool": "fulfillment_evidence",
+          "arguments": {
+            "case": "BOX-104"
+          },
+          "error": false,
+          "summary": "BOX-104: conflict. Ask an operator to reconcile the warehouse and carrier events.",
+          "sources": [
+            "BOX-104/order/v1",
+            "BOX-104/warehouse/v1",
+            "BOX-104/carrier/v1"
+          ]
+        }
+      ],
+      "answer": "Account A has USD 240.00 in estimated credits and USD 90 issued. The difference is USD 150.00. BOX-104: conflict. Ask an operator to reconcile the warehouse and carrier events."
+    },
+    {
+      "question": "Did the duplicate auto-buy request spend twice?",
+      "steps": [
+        {
+          "tool": "autobuy_receipt",
+          "arguments": {
+            "scenario": 1
+          },
+          "error": false,
+          "summary": "The duplicate returned 'replayed: simulated purchase'. The simulated wallet stayed at USD 64.00.",
+          "sources": [
+            "demo-1",
+            "Duplicate delivery"
+          ]
+        }
+      ],
+      "answer": "The duplicate returned 'replayed: simulated purchase'. The simulated wallet stayed at USD 64.00."
+    },
+    {
+      "question": "Review account Z.",
+      "steps": [
+        {
+          "tool": "account_credit",
+          "arguments": {
+            "account": "Z"
+          },
+          "error": true,
+          "summary": "The requested identifier could not be verified."
+        }
+      ],
+      "answer": "The requested identifier could not be verified."
+    }
+  ]
+}

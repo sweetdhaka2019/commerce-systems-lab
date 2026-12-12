@@ -1,6 +1,10 @@
 # Commerce Systems Lab
 
-Five engineering projects for a fictional online bookstore. Each starts with an operational decision, uses reproducible synthetic inputs, and includes a failure case. All prices, contracts, incidents, products and order records in this repository were invented for the lab.
+[**Open the interactive dashboard →**](https://sweetdhaka2019.github.io/commerce-systems-lab/) · [**Start the guided demo →**](https://sweetdhaka2019.github.io/commerce-systems-lab/#walkthrough)
+
+[![SLA and FinOps dashboard with three fictional customer contracts](dashboard-preview.png)](https://sweetdhaka2019.github.io/commerce-systems-lab/)
+
+Engineering projects for a fictional online bookstore. Each starts with an operational decision, uses reproducible synthetic inputs, and includes a failure case. All prices, contracts, incidents, products and order records in this repository were invented for the lab.
 
 | Project | Engineering question | Result from the included demo |
 |---|---|---|
@@ -124,3 +128,31 @@ Try `python fulfillment_agent.py --case BOX-102` for a missed pickup or `--case 
 ## Verification
 
 The regression suite covers interval boundaries, monthly credit bands, cent-level allocation, crash-safe replay behavior, forecast leakage, zone loss, model timeouts, invented IDs, evidence conflicts and repeated approvals. The real-broker experiment is a separate integration check invoked with `kafka_demo.py`. All reported results use the default seeds. Change the seed on the forecasting, offline streaming or capacity demos to examine sensitivity.
+
+
+## Demo desk
+
+The [dashboard](https://sweetdhaka2019.github.io/commerce-systems-lab/) runs entirely in the browser. Choose **Guided demo** for a six-stop screen-share. The public site renders reproducible snapshots. The intent classifier performs fresh inference on the visitor’s text in the browser.
+
+| Demo | What to show |
+|---|---|
+| [Commerce Ops bot](https://sweetdhaka2019.github.io/commerce-systems-lab/#bot) | A bounded rules-based planner discovers local MCP tools. Inspect a question that requires two tools, the evidence used, and the outcome for an invalid account. |
+| [MCP console](https://sweetdhaka2019.github.io/commerce-systems-lab/#mcp) | Inspect the arguments, structured response and discovered input schema from a recorded SDK client/server session. The server uses standard input/output and exposes three read-only tools and a catalog resource. |
+| [Auto-buy simulator](https://sweetdhaka2019.github.io/commerce-systems-lab/#autobuy) | Replay a purchase, a duplicate, a changed payload, a price-limit failure, insufficient stock, and a budget rejection. A SQLite transaction reserves inventory and budget together. The demo uses an in-memory wallet. |
+| [Model inference](https://sweetdhaka2019.github.io/commerce-systems-lab/#inference) | Type a question and inspect a local model’s suggested tool. Then compare serving layouts on a separate synthetic traffic trace during a full-zone outage. |
+
+### Reproduce the dashboard and MCP session
+
+```sh
+python -m pip install -r requirements-demo.txt
+python record_mcp.py
+python commerce_bot.py "Review account A and BOX-104 together."
+python dashboard.py
+python -m unittest discover -v
+```
+
+Open `index.html` in a browser. The standalone SLA report is generated with `python finops.py --html finops-report.html`. The local bot makes fresh calls over stdio. The web console replays sanitized synthetic results. The browser classifier and rules-based bot planner are separate demonstrations.
+
+### GitLab CI/CD
+
+The included [.gitlab-ci.yml](.gitlab-ci.yml) runs the regression tests, starts a local MCP session and validates its recorded calls. The build job consumes that recording and produces a portable `public/index.html` pipeline artifact. A GitLab runner can execute both jobs without application credentials. The personal public showcase is hosted on GitHub Pages.
