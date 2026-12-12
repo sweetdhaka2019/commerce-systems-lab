@@ -81,3 +81,12 @@
 .bwRow{display:grid;align-items:center;grid-template-columns:4em minmax(0,1fr) 6em;gap:7px;font:600 .75rem/1.8 ui-monospace,monospace}
 .bwRow i,.bwRow b{display:block;height:6px;border-radius:6px}.bwRow i{background:#253448}.bwRow b{background:linear-gradient(90deg,#799fed,#8ce0c6)}
 #bwRead{margin:6px 0}
+
+.executionLayout { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); align-items: start; gap: clamp(1rem, 3vw, 2.5rem); margin-top: 1rem; }
+.executionLayout figure { margin: 0; }
+.executionLayout video { display: block; width: 100%; height: auto; border-radius: 8px; background: white; }
+.executionLayout figcaption { margin-top: .45rem; color: #adbed2; font-size: .78rem; }
+.executionLayout ol { padding-left: 1.4rem; }
+.executionLayout li { margin-bottom: .7rem; }
+.executionLayout li::marker { color: #8de7de; font-weight: 700; }
+@media (max-width: 720px) { .executionLayout { grid-template-columns: 1fr; } }

@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<title>GB300 Incident Lab · Commerce Systems Lab</title><link rel="stylesheet" href="gb300.css?v=bandwidth">
+<title>GB300 Incident Lab · Commerce Systems Lab</title><link rel="stylesheet" href="gb300.css?v=gpu-video">
 </head>
 <body>
 <a class="skip" href="#main">Skip to demo</a>
 <header><a href="./#gpu">← Commerce Systems Lab</a><span>Public portfolio · simulated Jira workflow</span></header>
 <main id="main">
-<section class="intro"><div><p class="label">AI infrastructure / Incident operations</p><h1>GB300 Incident Lab</h1><p>Trace a compute-tray outage from the first hardware alert to restored inference and a monthly credit review.</p><a class="introLink" href="#architecture">Explore the architecture mind map ↓</a> <a class="introLink simLink" href="#node-impact">Simulate a node outage ↓</a> <a class="introLink simLink" href="#tools">Explore GB300 tools ↓</a></div><div class="introMark" aria-hidden="true"><i></i><i></i><i></i></div></section>
+<section class="intro"><div><p class="label">AI infrastructure / Incident operations</p><h1>GB300 Incident Lab</h1><p>Trace a compute-tray outage from the first hardware alert to restored inference and a monthly credit review.</p><a class="introLink" href="#architecture">Explore the architecture mind map ↓</a> <a class="introLink simLink" href="#node-impact">Simulate a node outage ↓</a> <a class="introLink simLink" href="#gpu-execution">Watch how a GPU works ↓</a> <a class="introLink simLink" href="#tools">Explore GB300 tools ↓</a></div><div class="introMark" aria-hidden="true"><i></i><i></i><i></i></div></section>
 <div class="toolbar"><div><span class="label">Incident replay</span><strong>June 12, 2025 <small>UTC</small></strong></div><div class="actions"><button id="back" aria-label="Previous event">←</button><button id="play" class="primary">▶ Play replay</button><button id="next" aria-label="Next event">→</button><button id="reset">Restart</button></div></div>
 <div class="stageTrack" id="track" aria-label="Replay events"></div>
 <div class="columns">
@@ -26,6 +26,20 @@
 <div class="simTrayPanel"><h3 id="simTray"></h3><div id="simDevices"></div><div class="actions"><label>Outage duration <select id="simMinutes"><option value="5">5 min</option><option value="15" selected>15 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="120">120 min</option></select></label><button class="primary" id="simToggle">Take offline · C07</button></div><p id="simPhysicalLoss" class="hint"></p></div></div>
 <div class="metrics"><div><span>Rack GPUs online</span><strong id="simRackValue"></strong></div><div><span>Customer GPUs online</span><strong id="simCustomerValue"></strong></div><div><span>Customer GPU-minutes lost</span><strong id="simMinutesValue"></strong></div><div><span>Eight-GPU replica</span><strong id="simReplica"></strong></div></div>
 <p id="simExplanation" role="status"></p><a id="simFlow" href="power-automate.html">Run this outage through Power Automate →</a><p class="hint">This what-if assumes one isolated node outage and a replica with no failover. The scenario runs independently of the Jira replay.</p></section>
+<section class="panel guide" id="gpu-execution" aria-labelledby="executionTitle">
+<p class="label">Inside one GPU · 12-second animation</p>
+<h2 id="executionTitle">How does a GPU multiply two matrices?</h2>
+<div class="executionLayout">
+<figure><video controls playsinline preload="metadata" width="1080" height="1260" poster="gpu-execution.jpg" aria-labelledby="executionTitle" aria-describedby="executionSteps"><source src="gpu-execution.mp4" type="video/mp4"><a href="gpu-execution.mp4">Download the GPU animation</a></video><figcaption>Animation by Tech with Ram.</figcaption></figure>
+<div><p>Follow one small rectangle of the output, called a <strong>tile</strong>. Other parts of the graphics processing unit (GPU) build other tiles at the same time.</p>
+<ol id="executionSteps">
+<li><strong>Launch the work.</strong> The central processing unit (CPU) starts a GPU program called a kernel. The GPU assigns blocks of threads to processing units called streaming multiprocessors (SMs).</li>
+<li><strong>Bring the numbers close.</strong> A block loads tiles of the input X and the weights W from GPU memory into fast shared memory so its threads can reuse them.</li>
+<li><strong>Multiply and add.</strong> Threads run in groups of 32 called warps. Tensor Cores multiply small pieces of X and W and add each result to a running sum.</li>
+<li><strong>Write the answer.</strong> Once all the pieces have contributed, the block writes its finished tile to GPU memory. Together the tiles form the output Y.</li>
+</ol><p class="hint">This simplified example shows the calculation inside one GPU. To see how four GPUs share a model, open “Grace CPU and four GPUs” in the <a href="#architecture">rack walkthrough</a>.</p>
+<a href="https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_gemm.html">NVIDIA’s illustrated guide to matrix multiplication ↗</a></div>
+</div></section>
 <section class="panel guide" id="architecture"><p class="label">Architecture field guide</p><h2>GB300 architecture mind map</h2><p class="hint">Open a branch and select a component to see its schematic. Select a numbered pin for its purpose, or select any numbered walkthrough step.</p><a href="#tools">Browse tools and controllers ↓</a><div class="actions"><label>Walkthrough <select id="path"><option value="grace">Grace CPU and four GPUs</option><option value="ib">InfiniBand · HCA to HCA</option><option value="up">Within a rack · NVLink</option><option value="out">Ethernet · leaf and spine</option></select></label><button id="trace">▶ Trace path</button><button id="hop">Next hop →</button></div><p class="hint" id="routeCaption"></p><div class="route" id="route" role="group" aria-label="Walkthrough steps"></div><div class="treeLayout"><div class="tree" id="tree" aria-label="Component mind map"></div><div class="detail treeInspect"><article id="component" aria-live="polite"></article><button id="returnTree">Return to selected tree item ↑</button></div></div></section>
 <section class="panel guide" id="tools" aria-labelledby="toolsTitle">
 <p class="label">Operations field guide</p><h2 id="toolsTitle">GB300 tools and controllers</h2>
