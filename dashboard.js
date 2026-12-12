@@ -16,6 +16,7 @@
   const palette = ["#72e2d7", "#b49bff", "#ffb288", "#88b9ff"];
   const configs = {
     sla: ["SLA & FinOps", "Contract performance, customer credits, and cloud contribution.", "▥", "#85d9ef"],
+    gpu: ["GPU hardware credits", "Follow customer impact from a hardware alert to the monthly credit calculation.", "▦", "#ffbb8a"],
     bot: ["Commerce Ops bot", "Follow a business question through tool selection, source evidence, and a response.", "✦", "#c2a1ff"],
     mcp: ["MCP console", "Explore a recorded Model Context Protocol session with a local, read-only server.", "⌘", "#c6a0fc"],
     autobuy: ["Auto-buy simulator", "Inspect price limits, inventory reservations, budget checks, and replay protection.", "⇄", "#ffb78f"],
@@ -129,6 +130,9 @@
     reset();
   }
 
+  /* GPU WORKFLOW */
+  let releaseGPU = () => {};
+
   function sla() {
     const s = data.sla,
       rows = s.accounts.filter(r => choice === "all" || r.account === choice);
@@ -151,7 +155,7 @@
       ["Cloud cost", money(sum("cloud_cost")), "Direct and shared allocation"],
       ["Contribution", money(sum("contribution")), "After cloud costs"],
       ["Credit gap", money(sum("credit_gap")), `${missed} of ${rows.length} below target`]
-    ]) + grid(budget, flow) + tierExplorer(rows) + panel("Customer SLA ledger", "Availability, contractual targets, and credit reconciliation.", table(["Account", "Target", "Actual", "Downtime", "Monthly fee", "Estimated credit", "Issued credit", "Credit gap"], rows.map(r => [r.account, percent(r.target_pct), percent(r.availability_pct), `${r.downtime_min} min`, money(r.fee), money(r.estimated_credit), money(r.issued_credit), money(r.credit_gap)]))) + panel("Cloud cost allocation", "Shared cost is allocated by account usage. All amounts in USD.", table(["Account", "Net billed", "Direct cost", "Shared cost", "Total cloud cost", "Contribution"], rows.map(r => [r.account, money(r.net_billed), money(r.cloud_cost - r.shared_cost), money(r.shared_cost), money(r.cloud_cost), money(r.contribution)])));
+    ]) + (data.gpu ? '<a class="gpuLaunch" href="#gpu"><strong>GPU hardware credits</strong><span>Play the monthly downtime workflow →</span></a>' : "") + grid(budget, flow) + tierExplorer(rows) + panel("Customer SLA ledger", "Availability, contractual targets, and credit reconciliation.", table(["Account", "Target", "Actual", "Downtime", "Monthly fee", "Estimated credit", "Issued credit", "Credit gap"], rows.map(r => [r.account, percent(r.target_pct), percent(r.availability_pct), `${r.downtime_min} min`, money(r.fee), money(r.estimated_credit), money(r.issued_credit), money(r.credit_gap)]))) + panel("Cloud cost allocation", "Shared cost is allocated by account usage. All amounts in USD.", table(["Account", "Net billed", "Direct cost", "Shared cost", "Total cloud cost", "Contribution"], rows.map(r => [r.account, money(r.net_billed), money(r.cloud_cost - r.shared_cost), money(r.shared_cost), money(r.cloud_cost), money(r.contribution)])));
   }
 
   function kafka() {
@@ -288,6 +292,7 @@
   }
   const renderers = {
     sla,
+    gpu,
     kafka,
     forecast,
     inference,
@@ -305,6 +310,8 @@
         return ["Account", options([
           ["all", "All accounts"], ...s.accounts.map(r => [r.account, `Account ${r.account}`])
         ]), s.start ? `${s.start.slice(0,10)} to ${s.end.slice(0,10)} (exclusive) · UTC` : "Reporting period"];
+      case "gpu":
+        return ["Billing month", options(s.months.map((m,i)=>[i,m.month])), "Fictional GPU capacity SLA · USD"];
       case "kafka":
         return ["Region", options([
           ["both", "Both regions"],
@@ -330,6 +337,7 @@
   }
 
   function render() {
+    releaseGPU();
     const [name, desc] = configs[page];
     const [label, options, period] = controls();
     if (!options.some(([k]) => k === choice)) choice = options[0][0];
@@ -346,6 +354,7 @@
     $("content").innerHTML = renderers[page]();
     attachInference();
     attachTiers();
+    releaseGPU = mountGPU();
     $("tourPanel")?.remove();
     if (tourStep >= 0) {
       const t = document.createElement("section");

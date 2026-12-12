@@ -9,6 +9,7 @@ from dashboard import write_dashboard
 from pathlib import Path
 
 from uptime import instant, summarize
+from gpu_credit import build_demo
 
 HERE = Path(__file__).parent
 CENT = Decimal("0.01")
@@ -129,7 +130,7 @@ def ledger(config, incidents):
 
 
 def write_view(report, path):
-    write_dashboard({"sla": report}, path)
+    write_dashboard({"sla": report, "gpu": build_demo()}, path)
 
 
 if __name__ == "__main__":

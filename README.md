@@ -56,6 +56,12 @@ python kafka_demo.py --broker localhost:9092
 
 In the reference run, 400 deliveries reached the database before the first consumer exited without committing offsets. Its replacement read 10,059 deliveries. The final store contained all 9,639 expected identities. The detector learned a separate baseline from 60 historical minutes per region using the median, median absolute deviation and a sample-size floor. On the following 120 region-minute windows it found all five injected spikes with zero false alerts. Those spikes were deliberately pronounced. Scoring uses completed replay windows. Continuous alerting would require a lateness policy. The single broker tests consumer recovery only.
 
+## GPU hardware downtime and monthly credits
+
+[Play the GPU hardware workflow](https://sweetdhaka2019.github.io/commerce-systems-lab/#gpu). Select April and press **Play**. Two four-GPU nodes show how workload checks distinguish a redundant power alert from confirmed downtime. Watch overlapping incidents count each affected GPU once, then switch to May to see the other half of the month-end outage.
+
+The fictional contract measures lost GPU-minutes against the full monthly allocation. In April, 1,080 lost out of 345,600 eligible GPU-minutes gives 99.6875% availability. The 2% tier on the $40,000 eligible hardware fee produces an $800 estimate. The fictional issued amount is $500, leaving a $300 difference to review. May has 120 lost GPU-minutes and meets the 99.95% target. The animation compresses the displayed intervals and skips event-free time. [Calculation and synthetic events](gpu_credit.py)
+
 ## Multi-SLA revenue and FinOps
 
 [Contract ledger](finops.py) · [Uptime calculator](uptime.py) · [Fictional contract terms](contracts.json) · [Incident fixture](incidents.csv)

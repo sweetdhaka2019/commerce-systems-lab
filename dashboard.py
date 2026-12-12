@@ -40,18 +40,27 @@ def write_dashboard(data, path):
         separators=(",", ":"),
         allow_nan=False,
     ).replace("<", "\\u003c")
+    app = (
+        (ROOT / "dashboard.js")
+        .read_text(encoding="utf-8")
+        .replace(
+            "/* GPU WORKFLOW */",
+            (ROOT / "gpu-animation.js").read_text(encoding="utf-8"),
+        )
+    )
     html = (ROOT / "dashboard-shell.html").read_text(encoding="utf-8")
     for token, content in (
         ("/* STYLE */", (ROOT / "dashboard.css").read_text(encoding="utf-8")),
         ("<!-- RIBBON -->", ribbon()),
         ("/* DATA */", payload),
-        ("/* APP */", (ROOT / "dashboard.js").read_text(encoding="utf-8")),
+        ("/* APP */", app),
     ):
         html = html.replace(token, content, 1)
     path.write_text(html, encoding="utf-8")
 
 
 def build():
+    from gpu_credit import build_demo
     import autobuy
     import checkout_stream as stream
     import forecast
@@ -94,6 +103,7 @@ def build():
         }
     return {
         "sla": sla,
+        "gpu": build_demo(),
         "kafka": kafka,
         "forecast": forecasts,
         "inference": compare(),
