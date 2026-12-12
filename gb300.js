@@ -24,7 +24,28 @@
   const phases=['Queued','In progress','Done'];
   const paths={up:['b300','nvlink','nvswitch','nvlink','b300'],out:['b300','nic','leaf','spine','leaf','nic','b300']};
   const pathNames={up:['Source GPU','NVLink','NVSwitch','NVLink','Peer GPU'],out:['Source GPU','ConnectX-8','Source leaf','Spine','Remote leaf','Remote NIC','Remote GPU']};
-  let step=0, elapsed=0, ticker=null, selected='C07', ticket='OPS-301', part='system', route='up', hop=0, routeTimer=null;
+  paths.ib=['b300','hca','quantum','quantum','quantum','hca','b300'];
+  pathNames.ib=['Source GPU','Local HCA','IB leaf A','IB spine','IB leaf B','Remote HCA','Peer GPU'];
+  paths.grace=['compute','grace','c2c','hbm','smgpu','tensor','nvlink','decode'];
+  pathNames.grace=['4-GPU tray','Grace CPU','NVLink-C2C','GPU memory','GPU threads','Tensor Cores','GPU exchange','Output token'];
+  const computeStory=[
+    'Two Superchips supply two Grace CPUs and four independent GPUs. This example follows a model spread across the four GPUs.',
+    'A serving process on Grace prepares the request, chooses a batch and launches GPU kernels. Each Grace CPU has 72 Arm CPU cores.',
+    'Grace and its paired GPUs can access coherent memory over NVLink-C2C. Initial inputs may cross this link. Resident model weights can stay on the GPUs.',
+    'The GPU reads resident weights and activations from its own high-bandwidth memory. Each B300 GPU has 288 GB of HBM3E.',
+    'A kernel runs many groups of threads on streaming multiprocessors. CUDA cores handle general arithmetic, including elementwise work.',
+    'Tensor Cores accelerate matrix multiply-accumulate operations in a model layer. GPU threads issue these instructions as part of the kernel.',
+    'When the model is split, GPUs exchange intermediate results through the in-rack NVLink fabric. This can happen repeatedly across layers.',
+    'The serving stack selects and streams an output token. Decoding repeats until the response ends.'
+  ];
+  const branchGroups=[
+    ['Compute and memory','Superchips, processors and execution units','#84e7c9',['compute','super','grace','hostmem','c2c','b300','hbm','smgpu','cuda','tensor']],
+    ['NVLink inside the rack','GPU links, switching and copper paths','#c4a6ff',['fabric','nvlink','nvswitch','backplane']],
+    ['Networking between racks','InfiniBand, host adapters and Ethernet','#8ac6ff',['network','ib','hca','quantum','subnet','rdma','optic','nic','leaf','spine','peer','plane']],
+    ['Rack infrastructure','Power, cooling, storage and management','#f1bf8b',['facility','storage','dpu','manage']],
+    ['Inference and operations','Prompts, tokens, collectives and telemetry','#f0acd5',['serving','prefill','decode','nccl','monitor']]
+  ];
+  let step=0, elapsed=0, ticker=null, selected='C07', ticket='OPS-301', part='rack', route='grace', hop=0, routeTimer=null;
   const seconds=5000;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const stageStatus=(key)=>step<issues[key][4]?0:step<issues[key][5]?1:2;
@@ -48,7 +69,7 @@
     const down=selected==='C07'&&events[step][3]>0;
     const allocated=['C07','C08'].includes(selected);
     el('tray').innerHTML='<h3>'+selected+' · '+(sw?'NVLink switch tray':'Compute tray')+'</h3><p>'+(sw?'Two NVSwitch chips route in-rack GPU traffic. This tray has no customer GPU allocation.':(allocated?'Four GPUs in the demo allocation. ':'Four GPUs outside the demo customer allocation. ')+(down?'The scheduler reports the tray unavailable.':'The tray is healthy at this point in the replay.'))+'</p><button id="inspectTray">Explore this component ↓</button>';
-    el('inspectTray').onclick=()=>{inspect(sw?'nvswitch':'compute',true);el('architecture').scrollIntoView();};
+    el('inspectTray').onclick=()=>{routeStop();inspect(sw?'nvswitch':'compute',true);el('architecture').scrollIntoView();};
   }
   function drawRack() {
     const rack=el('rack');
@@ -109,32 +130,51 @@
     ticker=setInterval(()=>{const now=performance.now();elapsed+=now-last;last=now;if(elapsed>=seconds)go(Math.min(step+1,events.length-1),false);else displayPosition();},160);
   };
   el('back').onclick=()=>go(step-1);el('next').onclick=()=>go(step+1);el('reset').onclick=()=>{selected='C07';go(0);};
-  function treeNode(key) {
-    const [label,,,,,kids]=architecture[key];
-    const node=document.createElement(kids?'details':'div');
-    const line=kids?document.createElement('summary'):node;
-    const button=document.createElement('button');button.type='button';button.dataset.part=key;button.textContent=label;
-    button.onclick=e=>{e.preventDefault();if(kids)node.open=true;inspect(key);if(window.matchMedia('(max-width:880px)').matches)el('component').scrollIntoView({block:'start'});};
-    line.append(button);
-    if(kids){node.open=['system','rack','compute','fabric','network'].includes(key);node.append(line,...kids.map(treeNode));}
-    return node;
+  function mapButton(key){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.part=key;button.textContent=architecture[key][0];
+    button.onclick=()=>{routeStop();inspect(key,true);if(window.matchMedia('(max-width:880px)').matches)el('component').scrollIntoView({block:'start'});};
+    return button;
   }
-  function inspect(key,reveal=false){
+  function buildMap(){
+    const root=document.createElement('div');root.className='mapRoot';root.append(mapButton('system'),mapButton('rack'));
+    const branches=document.createElement('div');branches.className='mapBranches';
+    branchGroups.forEach(([title,sub,color,keys],i)=>{
+      const group=document.createElement('details');group.className='mapBranch';group.open=i===0;
+      group.style.setProperty('--branch',color);
+      const heading=document.createElement('summary');heading.innerHTML='<strong>'+title+'</strong><small>'+sub+'</small>';
+      const nodes=document.createElement('div');nodes.className='mapNodes';nodes.append(...keys.map(mapButton));
+      heading.addEventListener('click',()=>{if(!group.open){routeStop();inspect(keys[0]);}});
+      group.append(heading,nodes);branches.append(group);
+    });
+    el('tree').append(root,branches);
+  }
+  function inspect(key,reveal=false,pinIndex){
     part=key;
     const [name,desc,role,evidence,source]=architecture[key];
     for(const b of el('tree').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.part===key);
     const button=el('tree').querySelector('[data-part="'+key+'"]');
     if(reveal){for(let p=button.parentElement;p&&p!==el('tree');p=p.parentElement){if(p.tagName==='DETAILS')p.open=true;}}
     const [label,url]=hardwareSources[source];
-    el('component').innerHTML='<p class="label">Selected component</p><h3>'+name+'</h3><p>'+desc+'</p><p><b>Workload role.</b> '+role+'</p><p><b>Incident evidence.</b> '+evidence+'</p><a href="'+url+'">'+label+' ↗</a>';
+    el('component').innerHTML='<p class="label">Selected component</p><h3>'+name+'</h3><figure id="partFigure" aria-label="Annotated component schematic"></figure><p>'+desc+'</p><p><b>Workload role.</b> '+role+'</p><p><b>Incident evidence.</b> '+evidence+'</p><a href="'+url+'">'+label+' ↗</a>';
+    GBIllustrations.render(el('partFigure'),key,pinIndex);
   }
   function routeStop(){clearInterval(routeTimer);routeTimer=null;el('trace').textContent='▶ Trace path';}
   function drawRoute(follow=false){
     el('route').innerHTML=pathNames[route].map((n,i)=>'<span class="'+(i===hop?'lit':'')+'">'+(i+1)+' · '+n+'</span>').join('');
-    el('routeCaption').textContent=route==='up'?'Within one rack · cross-tray example':'Across two racks · example traversing different leaf switches on one plane';
-    if(follow)inspect(paths[route][hop],true);
+    const captions={up:'Within one rack · cross-tray NVLink example',out:'Spectrum-X Ethernet · one example path between racks',ib:'InfiniBand · one cross-rack path through a Quantum leaf and spine',grace:computeStory[hop]};
+    el('routeCaption').textContent=captions[route];
+    if(follow){
+      const ibPins=[undefined,0,1,2,4,3,undefined];
+      inspect(paths[route][hop],true,route==='ib'?ibPins[hop]:undefined);
+    }
   }
-  el('tree').append(treeNode('system'));inspect(part);drawRoute();
+  buildMap();
+  const query=new URLSearchParams(location.search);
+  if(Object.hasOwn(paths,query.get('trace')))route=query.get('trace');
+  el('path').value=route;
+  if(Object.hasOwn(architecture,query.get('part')))part=query.get('part');
+  inspect(part,true);drawRoute();
   el('returnTree').onclick=()=>el('tree').querySelector('[aria-pressed="true"]').focus();
   el('path').onchange=e=>{routeStop();route=e.target.value;hop=0;drawRoute(true);};
   el('trace').onclick=()=>{
